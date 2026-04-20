@@ -1,0 +1,127 @@
+====================================================================
+✅ SOLUCIÓN FINAL: Detectar posiciones reales de cubos
+====================================================================
+
+PROBLEMA IDENTIFICADO:
+══════════════════════
+Los cubos (magnets) estaban siendo CORTADOS en la imagen porque 
+se estaban usando límites centrados alrededor de cero, cuando en 
+realidad los cubos NO están centrados.
+
+ANÁLISIS:
+Los cubos NO están en posiciones simétricas:
+  • NO: -0.3465 a 0.3465 (centrado en 0)
+  • SÍ:  -0.5390 a 0.1540 (desplazado hacia la izquierda)
+
+  • NO: -1.2383 a 1.2383 (centrado en 0)
+  • SÍ:  -0.5102 a 1.9663 (desplazado hacia arriba)
+
+SOLUCIÓN IMPLEMENTADA:
+══════════════════════
+
+1. Detectar TODAS las posiciones reales de cubos:
+   - Lee TODOS los .txt de TODAS las subcarpetas
+   - Calcula min/max real de cada coordenada (X, Y, Z)
+   - Encuentra los cubos más alejados en TODAS las carpetas
+
+2. Usar esas posiciones REALES como xlim, ylim, zlim:
+   - xlim: -0.5390 a 0.1540 (todos los cubos visibles en X)
+   - ylim: -0.5102 a 1.9663 (todos los cubos visibles en Y)
+   - zlim: -0.5377 a 0.5377 (todos los cubos visibles en Z)
+
+3. Aplicar a TODAS las subcarpetas:
+   - Parametric_sweep_viewer.py calcula estos límites
+   - Los pasa a plot_parametric_forces.py
+   - Todos los plots usan los MISMOS ejes
+
+
+COMPARACIÓN ANTES vs DESPUÉS:
+═════════════════════════════
+
+ANTES (INCORRECTO - cubos cortados):
+  X: -0.3465 a 0.3465 ✗ (cortaba en X=-0.5390 y X=0.1540)
+  Y: -1.2383 a 1.2383 ✗ (expandía innecesariamente)
+  Z: -0.5377 a 0.5377 ✓ OK
+
+DESPUÉS (CORRECTO - todos los cubos visibles):
+  X: -0.5390 a 0.1540 ✓ (muestra todos los cubos)
+  Y: -0.5102 a 1.9663 ✓ (muestra todos los cubos, DY_1_5 hasta 1.9663)
+  Z: -0.5377 a 0.5377 ✓ (muestra todos los cubos)
+
+
+VERIFICACIÓN:
+═════════════
+
+✅ DY_1_4:
+  • Tamaño: 4134 × 1455 píxeles
+  • Límites: X=[-0.5390, 0.1540], Y=[-0.5102, 1.9663], Z=[-0.5377, 0.5377]
+  • Resultado: Todos los cubos visibles, no cortados
+
+✅ DY_1_5:
+  • Tamaño: 4134 × 1455 píxeles  
+  • Límites: X=[-0.5390, 0.1540], Y=[-0.5102, 1.9663], Z=[-0.5377, 0.5377]
+  • Resultado: Todos los cubos visibles (incluyendo los más alejados)
+
+✅ IDÉNTICOS:
+  • Mismo tamaño físico (píxeles)
+  • Mismos ejes (escala visual)
+  • Mismos colorbars (rango de colores)
+
+
+CÓMO FUNCIONA:
+══════════════
+
+Parametric_sweep_viewer.py:
+  1. Lee TODOS los .txt de TODAS las carpetas
+  2. Para cada folder:
+     - Extrae posiciones X, Y, Z de cada magnet
+     - Calcula min/max local
+  3. Compara TODOS los valores:
+     - x_min_global = min de todos los minimums
+     - x_max_global = max de todos los maximums
+  4. Resultado = límites globales que contienen TODOS los cubos
+  5. Pasa a plot_parametric_forces.py:
+     --xlim x_min_global x_max_global
+     --ylim y_min_global y_max_global
+     --zlim z_min_global z_max_global
+
+plot_parametric_forces.py:
+  1. Recibe --xlim, --ylim, --zlim (límites globales)
+  2. Usa directamente como ejes (no centra, no ajusta)
+  3. Todos los plots: misma escala, misma visualización
+
+
+PRÓXIMOS PASOS:
+═══════════════
+
+1. Ejecutar GUI: "Generate Worst Cases Summary"
+   → Calcula limites globales automáticamente
+
+2. Ejecutar GUI: "Extract plots from .txt files"
+   → Genera plots para TODAS las subcarpetas
+   → Todos con mismos ejes, mismo tamaño físico
+   → Todos los cubos visibles, sin cortes
+
+3. Verificar visualmente:
+   ✓ Todos los cubos están visibles
+   ✓ Mismo tamaño en píxeles
+   ✓ Mismos colorbars
+   ✓ Comparación visual directa posible
+
+
+VALORES FINALES:
+════════════════
+
+Límites globales que se aplicarán a TODOS los plots:
+  xlim: -0.5390 to 0.1540
+  ylim: -0.5102 to 1.9663
+  zlim: -0.5377 to 0.5377
+
+Dimensiones máximas (para tamaño de figura):
+  dx_max: 0.6930 m
+  dy_max: 2.4765 m
+  dz_max: 1.0754 m
+
+====================================================================
+✅ LISTA PARA USAR LA GUI - AHORA FUNCIONARÁ CORRECTAMENTE
+====================================================================
